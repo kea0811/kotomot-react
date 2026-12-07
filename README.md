@@ -38,6 +38,8 @@ function App() {
 }
 ```
 
+> **Use a read-only API key.** The key ships inside your app's JavaScript, so anyone can read it — even from an env var such as `VITE_…` or `NEXT_PUBLIC_…`. Create it in the dashboard with **only** the *Read Translations* permission. A key with *Write Translations* or *Admin* would let anyone change your app's text. If a key leaks, revoke it and create a new one.
+
 ### Using the Translation Hook
 
 ```tsx
@@ -72,12 +74,12 @@ import { KotoProvider } from 'kotomot-react';
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const locale = 'en'; // from the request / route
-  const koto = new KotoClient({ apiKey: process.env.KOTOMOT_API_KEY! });
+  const koto = new KotoClient({ apiKey: process.env.KOTOMOT_API_KEY! }); // server-only env var
   const initialTranslations = await koto.getTranslations('your-project', { locale });
 
   return (
     <KotoProvider
-      apiKey={process.env.NEXT_PUBLIC_KOTOMOT_KEY!}
+      apiKey={process.env.NEXT_PUBLIC_KOTOMOT_KEY!} // public: must be a read-only key
       projectId="your-project"
       defaultLocale={locale}
       initialLocale={locale}
@@ -151,7 +153,7 @@ tp('items', 5);  // "5 items"
 The main provider component that manages translations.
 
 **Props:**
-- `apiKey` (string, required): Your project's API key for fetching translations
+- `apiKey` (string, required): A **read-only** API key (*Read Translations* permission only). It is visible to anyone using your app.
 - `projectId` (string, required): Your project's slug or ID (find it on the project page in Kotomot)
 - `defaultLocale` (string, required): The default locale to use (e.g. `"en"`)
 - `apiUrl` (string, optional): API host or full endpoint. Defaults to `https://api.kotomot.app`. Pass just the host (the SDK appends `/v1/translations`) or the full endpoint — both work. Self-hosters pass their own domain.

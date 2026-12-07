@@ -60,7 +60,7 @@ function Hero() {
 
 | Prop | Required | Notes |
 |---|---|---|
-| `apiKey` | ✓ | Generate in the dashboard. Read-scoped is fine for client apps. |
+| `apiKey` | ✓ | Generate in the dashboard with **only** `read:translations`. It is public (ships in the bundle). |
 | `projectId` | ✓ | Your project slug or ID. |
 | `defaultLocale` | ✓ | Locale to read on first paint. |
 | `apiUrl` | — | Defaults to `https://api.kotomot.app`. Self-hosters pass their own. |
@@ -83,7 +83,7 @@ function Hero() {
 1. **Reads come from the PUBLISHED set.** Edits in the dashboard go live only after you publish a version. Use `environment` to pin to a specific environment (`'production'`, `'staging'`) so your app reads what you intend.
 2. **First paint can show keys instead of values** if you render translations before `loading === false`. Guard with `if (loading) return <Skeleton />;`.
 3. **IndexedDB is required.** Server-rendered React (SSR) is fine — the provider handles the no-IDB case during render — but the hydration step still needs IDB to cache.
-4. **`apiKey` ships in the client bundle.** Use a read-scoped key (not `write:translations`). Rotate it from the dashboard if it leaks.
+4. **`apiKey` ships in the client bundle.** Use a key with only `read:translations` (never `write:translations` or `admin:all`): anyone can extract it. Rotate it from the dashboard if it leaks.
 5. **The cache revalidates by version** — not by TTL. A dashboard publish bumps the version, the SDK detects on next focus / revalidate, and silently swaps to fresh content.
 
 ## Links

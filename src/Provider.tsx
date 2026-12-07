@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { KotoConfig, KotoContextValue, TranslationData, LocaleInfo } from './types';
 import { storage } from './storage';
-import { getNestedTranslation } from './utils';
+import { getNestedTranslation, interpolate } from './utils';
 import { AVAILABLE_LOCALES } from './locales';
 
 const KotoContext = createContext<KotoContextValue | null>(null);
@@ -65,7 +65,7 @@ export function KotoProvider({
   const fetchTranslations = useCallback(async (currentLocale: string) => {
     const { apiUrl, projectId, apiKey } = configRef.current;
     try {
-      const response = await fetch(`${resolveEndpoint(apiUrl)}?locale=${currentLocale}&projectId=${projectId}`, {
+      const response = await fetch(`${resolveEndpoint(apiUrl)}?locale=${encodeURIComponent(currentLocale)}&projectId=${encodeURIComponent(projectId)}`, {
         headers: {
           'x-api-key': apiKey,
           'Content-Type': 'application/json',
@@ -89,7 +89,7 @@ export function KotoProvider({
   const checkVersion = useCallback(async (): Promise<boolean> => {
     const { apiUrl, projectId, apiKey } = configRef.current;
     try {
-      const response = await fetch(`${resolveEndpoint(apiUrl)}/version?projectId=${projectId}`, {
+      const response = await fetch(`${resolveEndpoint(apiUrl)}/version?projectId=${encodeURIComponent(projectId)}`, {
         headers: {
           'x-api-key': apiKey,
           'Content-Type': 'application/json',
@@ -185,15 +185,7 @@ export function KotoProvider({
 
   // Interpolation — replaces {name} and {{name}} (whitespace-tolerant).
   const ti = useCallback((key: string, params: Record<string, string | number>, fallback?: string): string => {
-    let out = t(key, fallback);
-    for (const [k, v] of Object.entries(params || {})) {
-      const val = v === undefined || v === null ? '' : String(v);
-      const esc = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      out = out
-        .replace(new RegExp(`{{\\s*${esc}\\s*}}`, 'g'), val)
-        .replace(new RegExp(`{\\s*${esc}\\s*}`, 'g'), val);
-    }
-    return out;
+    return interpolate(t(key, fallback), params);
   }, [t]);
 
   // Pluralization — picks key.zero / key.one / key.other and injects count.

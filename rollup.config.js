@@ -8,7 +8,8 @@ export default [
     input: 'src/index.ts',
     output: [
       {
-        file: 'dist/index.js',
+        // .cjs: the package is "type": "module", so a CommonJS .js file can't be require()d.
+        file: 'dist/index.cjs',
         format: 'cjs',
         sourcemap: true,
       },

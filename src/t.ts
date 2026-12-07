@@ -1,5 +1,5 @@
 import { storage } from './storage';
-import { getNestedTranslation } from './utils';
+import { getNestedTranslation, interpolate } from './utils';
 import { TranslationData } from './types';
 
 // Global cache for translations
@@ -69,15 +69,8 @@ export function t(key: string, fallback?: string): string {
  * ti('greeting', { name: 'John' }) // "Hello, John!"
  */
 export function ti(key: string, params: Record<string, string | number>, fallback?: string): string {
-  let translation = t(key, fallback);
-  
-  // Replace placeholders with values
-  Object.entries(params).forEach(([paramKey, value]) => {
-    const placeholder = new RegExp(`{{\\s*${paramKey}\\s*}}`, 'g');
-    translation = translation.replace(placeholder, String(value));
-  });
-  
-  return translation;
+  // Replace {{name}} placeholders; values are inserted literally.
+  return interpolate(t(key, fallback), params, false);
 }
 
 /**

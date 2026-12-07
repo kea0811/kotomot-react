@@ -1,5 +1,6 @@
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 import { TranslationData, StoredTranslations, ApiResponse, LocaleMetadata } from './types';
+import { unflattenTranslations } from './utils';
 
 interface KotoDB extends DBSchema {
   translations: {
@@ -89,7 +90,8 @@ class TranslationStorage {
       
       // Check if it's a flat key-value structure
       if (this.isFlatStructure(translations)) {
-        return this.buildNestedFromFlat(translations as Record<string, string>);
+        // Never walks into Object.prototype: unsafe key paths are dropped.
+        return unflattenTranslations(translations as Record<string, string>);
       }
     }
     
@@ -110,28 +112,6 @@ class TranslationStorage {
       typeof val === 'string'
     ) && Object.keys(obj).some(key => key.includes('.'));
   }
-
-  private buildNestedFromFlat(flatData: Record<string, string>): TranslationData {
-    const result: TranslationData = {};
-    
-    for (const [key, value] of Object.entries(flatData)) {
-      const keys = key.split('.');
-      let current: TranslationData = result;
-      
-      for (let i = 0; i < keys.length - 1; i++) {
-        const k = keys[i];
-        if (!(k in current)) {
-          current[k] = {};
-        }
-        current = current[k] as TranslationData;
-      }
-      
-      current[keys[keys.length - 1]] = value;
-    }
-    
-    return result;
-  }
-
 
   async clearTranslations(locale?: string): Promise<void> {
     await this.init();
